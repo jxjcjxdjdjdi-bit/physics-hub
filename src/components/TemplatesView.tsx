@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUpRight,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Search,
   Sparkles,
 } from 'lucide-react';
-import { PROGRAM_TOPICS, SECTION_MAP, SECTIONS } from '../data/program';
-import { TEST_MAP } from '../data/tests';
+import { SECTION_MAP, SECTIONS, TEST_MAP, TOPIC_MAP } from '../lib/database';
+import { PROCESS_NOTES } from '../data/processNotes';
 import { filterTemplates } from '../lib/analytics';
 import type {
   MathTrickKind,
   PhysicsTemplate,
   TemplateFilterState,
 } from '../types/physics';
+import { MathText } from './MathText';
 
 interface TemplatesViewProps {
   templates: PhysicsTemplate[];
@@ -22,6 +25,8 @@ interface TemplatesViewProps {
   focusTemplateId: string | null;
   onClearFocus: () => void;
   onToggleLearned: (templateId: string) => void;
+  onDrillTemplate?: (templateId: string) => void;
+  onJumpToQuestion?: (testId: string, qNum: number, templateId: string) => void;
 }
 
 const TRICK_KIND_LABELS: Record<MathTrickKind, string> = {
@@ -31,8 +36,6 @@ const TRICK_KIND_LABELS: Record<MathTrickKind, string> = {
   scaling: 'Масштабування / степені',
   geometry: 'Геометричний місток',
 };
-
-const TOPIC_MAP = Object.fromEntries(PROGRAM_TOPICS.map((t) => [t.id, t]));
 
 function pluralAppearances(n: number): string {
   const mod10 = n % 10;
@@ -51,6 +54,8 @@ export function TemplatesView({
   focusTemplateId,
   onClearFocus,
   onToggleLearned,
+  onDrillTemplate,
+  onJumpToQuestion,
 }: TemplatesViewProps) {
   const [filters, setFilters] = useState<TemplateFilterState>({
     query: '',
@@ -105,7 +110,7 @@ export function TemplatesView({
       {/* Filter Bar */}
       <div className="bg-white border border-[#E2E6EC] rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[240px]">
+          <div className="relative flex-1 min-w-[200px] w-full sm:w-auto">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
@@ -114,7 +119,7 @@ export function TemplatesView({
                 setFilters((f) => ({ ...f, query: e.target.value }))
               }
               placeholder="Пошук за назвою, формулою, декорацією (напр. «Атвуда», «U²/R», «літак»)..."
-              className="w-full pl-9 pr-3 py-2 text-[13px] border border-[#E2E6EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]"
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 text-[13px] border border-[#E2E6EC] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/20 focus:border-[#1D4ED8]"
             />
           </div>
 
@@ -126,7 +131,7 @@ export function TemplatesView({
                 section: e.target.value as TemplateFilterState['section'],
               }))
             }
-            className="px-3 py-2 text-[13px] font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700"
+            className="min-h-[42px] px-3 py-2 text-[13px] font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700"
           >
             <option value="all">Усі розділи</option>
             {SECTIONS.map((s) => (
@@ -144,7 +149,7 @@ export function TemplatesView({
                 status: e.target.value as TemplateFilterState['status'],
               }))
             }
-            className="px-3 py-2 text-[13px] font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700"
+            className="min-h-[42px] px-3 py-2 text-[13px] font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700"
           >
             <option value="all">Усі статуси</option>
             <option value="learned">Вивчено вручну</option>
@@ -161,7 +166,7 @@ export function TemplatesView({
                 algebra: e.target.value as TemplateFilterState['algebra'],
               }))
             }
-            className="px-3 py-2 text-[13px] font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700"
+            className="min-h-[42px] px-3 py-2 text-[13px] font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700"
           >
             <option value="all">Уся алгебра</option>
             <option value="trick">Є прихована алгебра</option>
@@ -280,7 +285,9 @@ export function TemplatesView({
                       {!isOpen && tpl.mathTrick && (
                         <div className="mt-1 text-xs text-amber-800 flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-600" />
-                          <span className="truncate">{tpl.mathTrick.summary}</span>
+                          <span className="truncate">
+                            <MathText text={tpl.mathTrick.summary} />
+                          </span>
                         </div>
                       )}
                     </div>
@@ -317,12 +324,12 @@ export function TemplatesView({
                         </div>
                         <div className="mt-2 flex flex-wrap gap-2">
                           {tpl.refFormulas.map((f, i) => (
-                            <code
+                            <span
                               key={i}
-                              className="font-mono text-[12.5px] bg-white border border-[#E2E6EC] rounded px-2 py-1 text-slate-800"
+                              className="inline-flex items-center text-[13.5px] bg-white border border-[#E2E6EC] rounded-lg px-2.5 py-1.5 text-slate-900"
                             >
-                              {f}
-                            </code>
+                              <MathText text={f} />
+                            </span>
                           ))}
                         </div>
                       </div>
@@ -339,11 +346,11 @@ export function TemplatesView({
                             </span>
                           </div>
                           <div className="mt-1.5 text-[13px] font-semibold text-amber-950">
-                            {tpl.mathTrick.summary}
+                            <MathText text={tpl.mathTrick.summary} />
                           </div>
-                          <code className="block mt-2 font-mono text-[12px] text-amber-900 bg-white/70 border border-amber-200/80 rounded px-2.5 py-1.5 leading-relaxed">
-                            {tpl.mathTrick.derivation}
-                          </code>
+                          <div className="mt-2 text-[13px] text-amber-950 bg-white/80 border border-amber-200/80 rounded-lg px-3 py-2 leading-relaxed overflow-x-auto">
+                            <MathText text={tpl.mathTrick.derivation} />
+                          </div>
                         </div>
                       ) : (
                         <div className="rounded-lg bg-blue-50/50 border border-blue-100 p-3.5 flex items-center">
@@ -358,6 +365,19 @@ export function TemplatesView({
                       )}
                     </div>
 
+                    {/* Abstract Physical Process Intuition (from PDF notes) */}
+                    {PROCESS_NOTES[tpl.id] && (
+                      <div className="rounded-lg bg-blue-50/60 border border-blue-200/70 px-3.5 py-3">
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                          <BookOpen className="w-3.5 h-3.5" />
+                          Суть фізичного процесу
+                        </div>
+                        <p className="mt-1 text-[13px] text-slate-800 leading-relaxed">
+                          <MathText text={PROCESS_NOTES[tpl.id]} />
+                        </p>
+                      </div>
+                    )}
+
                     {/* Step-by-step algorithm */}
                     <div>
                       <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
@@ -366,7 +386,7 @@ export function TemplatesView({
                       <ol className="space-y-1.5 text-[13px] text-slate-700 list-decimal list-inside">
                         {tpl.steps.map((step, i) => (
                           <li key={i} className="leading-relaxed">
-                            {step}
+                            <MathText text={step} />
                           </li>
                         ))}
                       </ol>
@@ -380,6 +400,31 @@ export function TemplatesView({
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                         {tpl.decorations.map((dec, idx) => {
                           const exam = TEST_MAP[dec.testId];
+                          const label = `${exam ? exam.shortTitle : dec.testId} · №${dec.qNum}`;
+                          if (onJumpToQuestion) {
+                            return (
+                              <button
+                                key={`${dec.testId}-${dec.qNum}-${idx}`}
+                                type="button"
+                                onClick={() =>
+                                  onJumpToQuestion(dec.testId, dec.qNum, tpl.id)
+                                }
+                                title={`Перейти до запитання ${label} у тренажері`}
+                                className="group w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E2E6EC] bg-white hover:border-[#1D4ED8] hover:bg-blue-50/40 transition-colors text-xs text-left flex items-start justify-between gap-2 cursor-pointer"
+                              >
+                                <div className="min-w-0">
+                                  <div className="font-semibold text-slate-900 group-hover:text-[#1D4ED8] transition-colors">
+                                    «{dec.decoration}»
+                                  </div>
+                                  <div className="text-slate-500 mt-0.5 font-mono-tabular">
+                                    {label}
+                                    {dec.note ? ` · ${dec.note}` : ''}
+                                  </div>
+                                </div>
+                                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#1D4ED8] shrink-0 mt-0.5 transition-colors" />
+                              </button>
+                            );
+                          }
                           return (
                             <div
                               key={`${dec.testId}-${dec.qNum}-${idx}`}
@@ -389,7 +434,7 @@ export function TemplatesView({
                                 «{dec.decoration}»
                               </div>
                               <div className="text-slate-500 mt-0.5 font-mono-tabular">
-                                {exam ? exam.shortTitle : dec.testId} · №{dec.qNum}
+                                {label}
                                 {dec.note ? ` · ${dec.note}` : ''}
                               </div>
                             </div>
@@ -409,18 +454,29 @@ export function TemplatesView({
                           .join(' · ')}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onToggleLearned(tpl.id)}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                          isLearned
-                            ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                            : 'border border-[#E2E6EC] text-slate-800 hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
-                        }`}
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        {isLearned ? 'Позначено як вивчений' : 'Позначити вивченим'}
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {onDrillTemplate && (
+                          <button
+                            type="button"
+                            onClick={() => onDrillTemplate(tpl.id)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E2E6EC] text-xs font-semibold text-[#1D4ED8] hover:bg-blue-50/50 transition-colors whitespace-nowrap"
+                          >
+                            Тренувати
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onToggleLearned(tpl.id)}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                            isLearned
+                              ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                              : 'border border-[#E2E6EC] text-slate-800 hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {isLearned ? 'Позначено як вивчений' : 'Позначити вивченим'}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}

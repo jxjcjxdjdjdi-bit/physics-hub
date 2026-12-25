@@ -31,6 +31,26 @@
   }
 }
 
+/* Unlayered overrides so inline KaTeX matches surrounding text size and baseline */
+.katex {
+  font-size: 1em;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.2rem 0;
+  margin: 0.4rem 0;
+}
+
+.katex-display > .katex {
+  font-size: 1.08em;
+  line-height: 1.25;
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

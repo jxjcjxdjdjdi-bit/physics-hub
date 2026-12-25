@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" font-family="Manrope, Arial, sans-serif">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0F172A"/></marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#1D4ED8"/></marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#DC2626"/></marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#047857"/></marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#D97706"/></marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#6D28D9"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="1.2" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="560" height="300" fill="#FFFFFF" rx="10"/>
+  
+    <line x1="86" y1="246" x2="546.8" y2="246" stroke="#0F172A" stroke-width="2" marker-end="url(#arr-ink)"/>
+    <line x1="86" y1="246" x2="86" y2="41.599999999999994" stroke="#0F172A" stroke-width="2" marker-end="url(#arr-ink)"/>
+    <text x="546.8" y="266" text-anchor="end" font-size="13" font-weight="700" fill="#0F172A"><tspan font-style="italic">V</tspan>, л</text>
+    <text x="74" y="43.27999999999997" text-anchor="end" font-size="13" font-weight="700" fill="#0F172A"><tspan font-style="italic">p</tspan>, кПа</text>
+    <!-- Dashed projections -->
+    <line x1="214" y1="246" x2="214" y2="77.99999999999997" stroke="#E2E8F0" stroke-dasharray="4 3" stroke-width="1.4"/>
+    <line x1="470" y1="246" x2="470" y2="77.99999999999997" stroke="#E2E8F0" stroke-dasharray="4 3" stroke-width="1.4"/>
+    <line x1="86" y1="190" x2="470" y2="190" stroke="#E2E8F0" stroke-dasharray="4 3" stroke-width="1.4"/>
+    <line x1="86" y1="77.99999999999997" x2="470" y2="77.99999999999997" stroke="#E2E8F0" stroke-dasharray="4 3" stroke-width="1.4"/>
+    <!-- Labels -->
+    <text x="214" y="264" text-anchor="middle" font-size="12" fill="#334155">2</text>
+    <text x="470" y="264" text-anchor="middle" font-size="12" fill="#334155">6</text>
+    <text x="76" y="194" text-anchor="end" font-size="12" fill="#334155">100</text>
+    <text x="76" y="81.99999999999997" text-anchor="end" font-size="12" fill="#334155">300</text>
+    <!-- Cycle -->
+    <rect x="214" y="77.99999999999997" width="256" height="112.00000000000003" fill="none" stroke="#1D4ED8" stroke-width="3"/>
+    <circle cx="214" cy="190" r="4.5" fill="#1D4ED8"/>
+    <circle cx="214" cy="77.99999999999997" r="4.5" fill="#1D4ED8"/>
+    <circle cx="470" cy="77.99999999999997" r="4.5" fill="#1D4ED8"/>
+    <circle cx="470" cy="190" r="4.5" fill="#1D4ED8"/>
+    <text x="200" y="204" font-size="13" font-weight="700" fill="#0F172A">1</text>
+    <text x="200" y="71.99999999999997" font-size="13" font-weight="700" fill="#0F172A">2</text>
+    <text x="478" y="71.99999999999997" font-size="13" font-weight="700" fill="#0F172A">3</text>
+    <text x="478" y="204" font-size="13" font-weight="700" fill="#0F172A">4</text>
+  
+</svg>

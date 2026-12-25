@@ -66,12 +66,52 @@ export interface ProgramTopic {
   blindSpotReason?: string;
 }
 
+export interface TemplateTrainerStats {
+  attempts: number;
+  correct: number;
+  lastAnsweredAt: string;
+}
+
+export interface TrainerProgress {
+  score: number;
+  streak: number;
+  bestStreak: number;
+  totalAnswered: number;
+  totalCorrect: number;
+  solvedTaskIds: string[];
+  templateStats: Record<string, TemplateTrainerStats>;
+  variantAnswers?: Record<string, Record<string, number>>;
+  updatedAt: string;
+}
+
 export interface ProgressState {
   version: 1;
   completedTestIds: string[];
   learnedTemplateIds: string[];
   updatedAt: string;
+  trainer?: TrainerProgress;
 }
+
+export interface TrainerTask {
+  id: string;
+  tplId: string;
+  q: string;
+  opts: string[];
+  ans: number;
+  exp: string;
+  testId?: string;
+  qNum?: number;
+  img?: string;
+  imgExp?: string;
+}
+
+export type TrainerFocusMode =
+  | 'smart_gaps'
+  | 'low_accuracy'
+  | 'diagrams'
+  | 'all'
+  | 'template'
+  | 'variant';
 
 export interface TemplateFilterState {
   query: string;
@@ -204,4 +244,3 @@ export interface TrendsAnalytics {
   nmtMatrix: NmtPositionRow[];
   nmtExtraPositions: NmtPositionRow[];
 }
-

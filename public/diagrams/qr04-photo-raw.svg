@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" font-family="Manrope, Arial, sans-serif">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0F172A"/></marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#1D4ED8"/></marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#DC2626"/></marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#047857"/></marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#D97706"/></marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#6D28D9"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="1.2" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="560" height="300" fill="#FFFFFF" rx="10"/>
+  
+    <!-- Grid -->
+    <line x1="226" y1="36.79999999999998" x2="226" y2="238.4" stroke="#E2E8F0" stroke-width="1"/><line x1="366" y1="36.79999999999998" x2="366" y2="238.4" stroke="#E2E8F0" stroke-width="1"/>
+    <line x1="86" y1="160" x2="472.4" y2="160" stroke="#E2E8F0" stroke-width="1"/><line x1="86" y1="104" x2="472.4" y2="104" stroke="#E2E8F0" stroke-width="1"/><line x1="86" y1="48" x2="472.4" y2="48" stroke="#E2E8F0" stroke-width="1"/>
+    <line x1="86" y1="216" x2="500.4" y2="216" stroke="#0F172A" stroke-width="2" marker-end="url(#arr-ink)"/>
+    <line x1="86" y1="260.8" x2="86" y2="31.200000000000017" stroke="#0F172A" stroke-width="2" marker-end="url(#arr-ink)"/>
+    <text x="497.59999999999997" y="238" text-anchor="end" font-size="12" font-weight="700" fill="#0F172A">ν, 10¹⁵ Гц</text>
+    <text x="76" y="35.67999999999998" text-anchor="end" font-size="12" font-weight="700" fill="#0F172A">Uз, В</text>
+    <text x="226" y="234" text-anchor="middle" font-size="12" fill="#334155">0,5</text>
+    <text x="366" y="234" text-anchor="middle" font-size="12" fill="#334155">1,0</text>
+    <text x="76" y="164" text-anchor="end" font-size="12" fill="#334155">1</text>
+    <text x="76" y="108" text-anchor="end" font-size="12" fill="#334155">2</text>
+    <text x="76" y="52" text-anchor="end" font-size="12" fill="#334155">3</text>
+    <!-- Line from (0.5, 0) to (1.25, 3) -->
+    <line x1="226" y1="216" x2="436" y2="48" stroke="#1D4ED8" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="226" cy="216" r="4" fill="#1D4ED8"/>
+    <circle cx="366" cy="104" r="4" fill="#1D4ED8"/>
+  
+</svg>

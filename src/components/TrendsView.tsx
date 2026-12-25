@@ -6,7 +6,7 @@ import {
   Layers,
   Sparkles,
 } from 'lucide-react';
-import { SECTION_MAP, SECTIONS } from '../data/program';
+import { SECTION_MAP, SECTIONS } from '../lib/database';
 import type { SectionId, TrendsAnalytics } from '../types/physics';
 
 interface TrendsViewProps {
@@ -314,11 +314,11 @@ export function TrendsView({ analytics, onOpenTemplate }: TrendsViewProps) {
       </section>
 
       {/* 2. Evolution of Sections (2007–2026) */}
-      <section className="bg-white border border-[#E2E6EC] rounded-xl p-6">
+      <section className="bg-white border border-[#E2E6EC] rounded-xl p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
           <div>
             <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#1D4ED8]" />
+              <Layers className="w-4 h-4 text-[#1D4ED8] shrink-0" />
               <h2 className="font-display text-lg font-bold tracking-tight text-slate-900">
                 Еволюція розділів фізики по роках (2007–2026)
               </h2>
@@ -527,7 +527,7 @@ export function TrendsView({ analytics, onOpenTemplate }: TrendsViewProps) {
 
       {/* 3. NMT Structure Matrix (Positions #1–20) */}
       <section className="bg-white border border-[#E2E6EC] rounded-xl overflow-hidden">
-        <div className="px-6 py-5 border-b border-[#E2E6EC] flex flex-wrap items-center justify-between gap-4">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[#E2E6EC] flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-bold tracking-tight text-slate-900">
               Матриця структури НМТ (Позиції №1–20)
@@ -538,12 +538,12 @@ export function TrendsView({ analytics, onOpenTemplate }: TrendsViewProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex rounded-lg border border-[#E2E6EC] p-0.5 bg-slate-50">
+          <div className="flex flex-wrap items-center gap-2.5 max-w-full">
+            <div className="inline-flex flex-wrap rounded-lg border border-[#E2E6EC] p-0.5 bg-slate-50 max-w-full">
               <button
                 type="button"
                 onClick={() => setMatrixMode('all')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                   matrixMode === 'all'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -554,7 +554,7 @@ export function TrendsView({ analytics, onOpenTemplate }: TrendsViewProps) {
               <button
                 type="button"
                 onClick={() => setMatrixMode('hard')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
                   matrixMode === 'hard'
                     ? 'bg-white text-[#B45309] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -568,7 +568,7 @@ export function TrendsView({ analytics, onOpenTemplate }: TrendsViewProps) {
               <button
                 type="button"
                 onClick={() => setShowExtraSlots((v) => !v)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
+                className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
                   showExtraSlots
                     ? 'bg-blue-50 border-blue-200 text-[#1D4ED8]'
                     : 'bg-white border-[#E2E6EC] text-slate-600 hover:text-slate-900'
@@ -584,7 +584,7 @@ export function TrendsView({ analytics, onOpenTemplate }: TrendsViewProps) {
                 setSectionFilter(e.target.value as SectionId | 'all')
               }
               aria-label="Фільтр матриці за розділом"
-              className="px-3 py-1.5 text-xs font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700"
+              className="min-h-[38px] px-3 py-1.5 text-xs font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700"
             >
               <option value="all">Усі розділи</option>
               {SECTIONS.map((s) => (

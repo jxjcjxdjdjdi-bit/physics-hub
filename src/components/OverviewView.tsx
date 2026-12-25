@@ -5,8 +5,7 @@ import {
   Sparkles,
   AlertCircle,
 } from 'lucide-react';
-import { SECTIONS } from '../data/program';
-import { TEMPLATE_MAP } from '../data/templates';
+import { SECTIONS, TEMPLATE_MAP } from '../lib/database';
 import type {
   GreedyRecommendation,
   SaturationForecast,
@@ -47,6 +46,7 @@ interface OverviewViewProps {
     { total: number; covered: number; learned: number; trickCount: number }
   >;
   onMarkTestCompleted: (testId: string) => void;
+  onStartVariant: (testId: string) => void;
   onOpenTemplate: (templateId: string) => void;
   onGoToTab: (tab: 'tracker' | 'templates' | 'program') => void;
 }
@@ -65,6 +65,7 @@ export function OverviewView({
   fullForecast,
   sectionStats,
   onMarkTestCompleted,
+  onStartVariant,
   onOpenTemplate,
   onGoToTab,
 }: OverviewViewProps) {
@@ -267,18 +268,25 @@ export function OverviewView({
                 </div>
               )}
 
-              <div className="mt-5 flex items-center gap-2.5">
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onStartVariant(recommendation.test.id)}
+                  className="flex-1 min-h-[42px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors whitespace-nowrap"
+                >
+                  Проходити тест
+                </button>
                 <button
                   type="button"
                   onClick={() => onMarkTestCompleted(recommendation.test.id)}
-                  className="flex-1 bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition-colors whitespace-nowrap"
+                  className="min-h-[42px] px-3.5 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-sm font-semibold transition-colors whitespace-nowrap"
                 >
-                  Позначити пройденим
+                  Позначити ✓
                 </button>
                 <button
                   type="button"
                   onClick={() => onGoToTab('tracker')}
-                  className="px-3.5 py-2.5 rounded-lg border border-[#E2E6EC] text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+                  className="min-h-[42px] px-3 py-2.5 rounded-lg border border-[#E2E6EC] text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
                 >
                   Черга
                 </button>

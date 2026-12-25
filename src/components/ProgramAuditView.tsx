@@ -5,8 +5,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
 } from 'lucide-react';
-import { SECTIONS } from '../data/program';
-import { TEMPLATE_MAP } from '../data/templates';
+import { SECTIONS, TEMPLATE_MAP } from '../lib/database';
 import type { ProgramAuditItem, SectionId } from '../types/physics';
 
 interface ProgramAuditViewProps {
@@ -127,7 +126,7 @@ export function ProgramAuditView({
             onChange={(e) =>
               setSectionFilter(e.target.value as 'all' | SectionId)
             }
-            className="px-3 py-1.5 text-[13px] font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700"
+            className="min-h-[40px] px-3 py-1.5 text-[13px] font-medium border border-[#E2E6EC] rounded-lg bg-white text-slate-700 w-full sm:w-auto"
           >
             <option value="all">Усі 5 розділів програми</option>
             {SECTIONS.map((s) => (
@@ -137,7 +136,7 @@ export function ProgramAuditView({
             ))}
           </select>
 
-          <div className="inline-flex rounded-lg border border-[#E2E6EC] p-0.5 bg-slate-50">
+          <div className="inline-flex flex-wrap rounded-lg border border-[#E2E6EC] p-0.5 bg-slate-50 max-w-full">
             {(
               [
                 ['all', `Усі (${items.length})`],
@@ -150,7 +149,7 @@ export function ProgramAuditView({
                 key={val}
                 type="button"
                 onClick={() => setStatusFilter(val)}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                className={`min-h-[36px] px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                   statusFilter === val
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'

@@ -1,10 +1,15 @@
-import { EXAM_TESTS } from '../data/tests';
-import { PROGRAM_TOPICS, SECTIONS } from '../data/program';
-import { PHYSICS_TEMPLATES } from '../data/templates';
+import {
+  EXAM_TESTS,
+  PHYSICS_TEMPLATES,
+  PROGRAM_TOPICS,
+  SECTIONS,
+} from './database';
+import { ALL_TRAINER_TASKS } from './tasksLoader';
+import { PROCESS_NOTES } from '../data/processNotes';
 
 /**
  * Генерує повністю автономний однофайловий index.html (CSS + JS + дані всередині, без бекенду),
- * який працює напряму з файлової системи користувача з усіма 5 функціями.
+ * який працює напряму з файлової системи користувача з усіма 6 функціями включно з Тренажером.
  */
 export function buildStandaloneIndexHtml(): string {
   const payload = JSON.stringify({
@@ -12,6 +17,8 @@ export function buildStandaloneIndexHtml(): string {
     tests: EXAM_TESTS,
     topics: PROGRAM_TOPICS,
     templates: PHYSICS_TEMPLATES,
+    tasks: ALL_TRAINER_TASKS,
+    processNotes: PROCESS_NOTES,
   }).replace(/</g, '\\u003c');
 
   return `<!doctype html>
@@ -108,12 +115,45 @@ export function buildStandaloneIndexHtml(): string {
   .matrix-hard td { background: #fffdf5; }
   .sec-bar { height: 10px; border-radius: 99px; background: #f1f5f9; overflow: hidden; display: flex; }
   .sec-dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; flex-shrink: 0; }
+  .opt-btn { width: 100%; min-height: 46px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #fff; text-align: left; font: 500 14px var(--sans); color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--cobalt); background: #f8fbff; }
+  .opt-btn.ok { border-color: var(--emerald); background: var(--emerald-soft); color: #064e3b; }
+  .opt-btn.bad { border-color: var(--crimson); background: var(--crimson-soft); color: #7f1d1d; }
+  .opt-let { width: 26px; height: 26px; border-radius: 7px; background: #f1f5f9; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+  .math-inline { font-family: "Times New Roman", Georgia, serif; font-size: 1em; line-height: inherit; vertical-align: baseline; white-space: nowrap; }
+  .math-display { display: block; text-align: center; font-family: "Times New Roman", Georgia, serif; font-size: 1.08em; padding: 8px 10px; margin: 6px 0; background: #f8fafc; border-radius: 6px; overflow-x: auto; }
+  .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-size: 0.86em; }
+  .math-frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px 1px; }
+  .math-frac > span:last-child { padding: 1px 3px 0; }
+  .dec-jump { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 7px; border: 1px solid var(--border); background: #fff; color: var(--ink-2); font: 500 12px var(--sans); cursor: pointer; text-align: left; }
+  .dec-jump:hover { border-color: var(--cobalt); background: #f8fbff; color: var(--cobalt); }
+  .slot-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .q-pill { min-width: 38px; min-height: 38px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font: 600 12px var(--mono); color: var(--ink-2); cursor: pointer; }
+  .q-pill.cur { outline: 2px solid var(--cobalt); outline-offset: 1px; font-weight: 700; }
+  .q-pill.ok { background: var(--emerald-soft); border-color: #34d399; color: #065f46; }
+  .q-pill.bad { background: var(--crimson-soft); border-color: #f87171; color: #991b1b; }
+  .diagram-box { border: 1px solid var(--border); border-radius: 10px; background: #fff; padding: 10px; margin: 12px 0 16px; }
+  .diagram-box img { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+  .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal-card { width: 100%; max-width: 680px; max-height: 86vh; overflow-y: auto; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px rgba(15,23,42,0.18); }
+  .tbl-wrap { overflow-x: auto; width: 100%; }
   .hidden { display: none !important; }
   @media (max-width: 960px) {
     .kpi-strip { grid-template-columns: repeat(2, 1fr); }
     .grid-2, .trends-grid { grid-template-columns: 1fr; }
-    .header-in { flex-wrap: wrap; height: auto; padding: 12px 16px; }
+    .header-in { flex-wrap: wrap; height: auto; padding: 12px 16px; gap: 10px; }
     nav { overflow-x: auto; width: 100%; }
+    .tab { min-height: 44px; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 18px 14px 48px; }
+    .card { padding: 15px; }
+    .kpi { padding: 14px; }
+    .kpi-val { font-size: 22px; }
+    .btn { min-height: 42px; }
+    nav { display: grid; grid-template-columns: repeat(3, 1fr); overflow-x: visible; }
+    .tab { min-height: 40px; padding: 8px 6px; font-size: 12.5px; text-align: center; }
+    input[type="search"] { min-width: 0; width: 100%; }
   }
 </style>
 </head>
@@ -123,6 +163,7 @@ export function buildStandaloneIndexHtml(): string {
     <div class="brand"><strong>НМТ Фізика</strong><span>· Шаблони 2007–2026</span></div>
     <nav>
       <button class="tab active" data-tab="overview">Огляд</button>
+      <button class="tab" data-tab="trainer">Тренажер</button>
       <button class="tab" data-tab="tracker">Трекери</button>
       <button class="tab" data-tab="templates">Шаблони</button>
       <button class="tab" data-tab="program">Програма</button>
@@ -138,6 +179,7 @@ export function buildStandaloneIndexHtml(): string {
 
 <main class="wrap">
   <section id="view-overview"></section>
+  <section id="view-trainer" class="hidden"></section>
   <section id="view-tracker" class="hidden"></section>
   <section id="view-templates" class="hidden"></section>
   <section id="view-program" class="hidden"></section>
@@ -158,6 +200,12 @@ export function buildStandaloneIndexHtml(): string {
   }));
 
   let state = { completed: new Set(), learned: new Set() };
+  let trainerState = { score: 0, streak: 0, bestStreak: 0, totalAnswered: 0, totalCorrect: 0, solvedTaskIds: [], templateStats: {}, variantAnswers: {} };
+  const TR_KEY = 'nmt_physics_standalone_trainer_v1';
+  const tgCloud = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.CloudStorage) || null;
+  if (window.Telegram && window.Telegram.WebApp) {
+    try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) {}
+  }
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
@@ -165,6 +213,9 @@ export function buildStandaloneIndexHtml(): string {
       state.completed = new Set((p.completedTestIds || []).filter(id => testById.has(id)));
       state.learned = new Set((p.learnedTemplateIds || []).filter(id => tplById.has(id)));
     }
+    const rawTr = localStorage.getItem(TR_KEY);
+    if (rawTr) trainerState = Object.assign(trainerState, JSON.parse(rawTr));
+    if (!trainerState.variantAnswers) trainerState.variantAnswers = {};
   } catch (e) {}
 
   let activeTab = 'overview';
@@ -173,20 +224,103 @@ export function buildStandaloneIndexHtml(): string {
   let expandedTpl = new Set();
   let progFilter = { sec: 'all', status: 'all' };
   let trendState = { year: null, mode: 'all', sec: 'all', showExtra: false };
+  let trainerUi = { mode: 'smart_gaps', sec: 'all', testId: (DATA.tests[0] && DATA.tests[0].id) || '2026_1', slotKey: null, activeTaskId: null, selectedOpt: null, lastPts: 0, showAnn: true, hintTplId: null };
   const SEC_ORDER = ['mechanics', 'molecular', 'electro', 'waves_optics', 'quantum_relativity'];
   const SEC_COLORS = { mechanics: '#1D4ED8', molecular: '#D97706', electro: '#047857', waves_optics: '#7C3AED', quantum_relativity: '#DC2626' };
 
   function save() {
-    localStorage.setItem(KEY, JSON.stringify({
+    const payloadStr = JSON.stringify({
       version: 1,
       completedTestIds: [...state.completed],
       learnedTemplateIds: [...state.learned],
       updatedAt: new Date().toISOString()
-    }));
+    });
+    localStorage.setItem(KEY, payloadStr);
+    if (tgCloud && payloadStr.length <= 4096) {
+      try { tgCloud.setItem('nmt_phy_progress_v1', payloadStr); } catch (e) {}
+    }
+  }
+
+  function saveTrainer() {
+    const trStr = JSON.stringify(trainerState);
+    localStorage.setItem(TR_KEY, trStr);
+    if (tgCloud && trStr.length <= 4096) {
+      try { tgCloud.setItem('nmt_phy_trainer_v1', trStr); } catch (e) {}
+    }
   }
 
   function esc(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function texToHtml(tex) {
+    let s = String(tex || '');
+    s = s.replace(/\\\\text\\{([^{}]*)\\}/g, '$1');
+    s = s.replace(/\\\\mathrm\\{([^{}]*)\\}/g, '$1');
+    s = s.replace(/\\\\operatorname\\{([^{}]*)\\}/g, '$1');
+    s = s.replace(/\\\\overline\\{([^{}]+)\\}/g, '<span style="text-decoration:overline;">$1</span>');
+    const symbols = [
+      [/\\\\Delta/g, 'Δ'], [/\\\\Sigma/g, 'Σ'], [/\\\\sum/g, '∑'], [/\\\\Gamma/g, 'Γ'],
+      [/\\\\alpha/g, 'α'], [/\\\\beta/g, 'β'], [/\\\\gamma/g, 'γ'],
+      [/\\\\delta/g, 'δ'], [/\\\\varepsilon/g, 'ε'], [/\\\\eta/g, 'η'], [/\\\\theta/g, 'θ'],
+      [/\\\\lambda/g, 'λ'], [/\\\\mu/g, 'μ'], [/\\\\nu/g, 'ν'], [/\\\\pi/g, 'π'],
+      [/\\\\rho/g, 'ρ'], [/\\\\sigma/g, 'σ'], [/\\\\tau/g, 'τ'], [/\\\\varphi/g, 'φ'],
+      [/\\\\phi/g, 'φ'], [/\\\\omega/g, 'ω'], [/\\\\Omega/g, 'Ω'], [/\\\\Phi/g, 'Φ'],
+      [/\\\\cdot/g, '·'], [/\\\\times/g, '×'], [/\\\\pm/g, '±'], [/\\\\approx/g, '≈'],
+      [/\\\\le/g, '≤'], [/\\\\ge/g, '≥'], [/\\\\ne/g, '≠'], [/\\\\implies/g, '⇒'],
+      [/\\\\Rightarrow/g, '⇒'], [/\\\\leftrightarrow/g, '↔'], [/\\\\to/g, '→'],
+      [/\\\\uparrow/g, '↑'], [/\\\\downarrow/g, '↓'], [/\\\\circ/g, '°'], [/\\\\degree/g, '°'],
+      [/\\\\sim/g, '∼'], [/\\%/g, '%'], [/\\\\min/g, 'min'],
+      [/\\\\vec\\{([^{}]+)\\}/g, '$1\u20D7'], [/\\\\left\\(/g, '('], [/\\\\right\\)/g, ')']
+    ];
+    for (let i = 0; i < symbols.length; i++) {
+      s = s.replace(symbols[i][0], symbols[i][1]);
+    }
+    s = s.replace(/\\{\\\\sin\\}/g, 'sin').replace(/\\\\sin/g, 'sin').replace(/\\\\cos/g, 'cos').replace(/\\\\tan/g, 'tg').replace(/\\\\ln/g, 'ln').replace(/\\\\lg/g, 'lg').replace(/\\\\log/g, 'log').replace(/\\\\const/g, 'const');
+    s = s.replace(/\\{,\\}/g, ',');
+    for (let pass = 0; pass < 3; pass++) {
+      s = s.replace(/\\\\frac\\{([^{}]+)\\}\\{([^{}]+)\\}/g, '<span class="math-frac"><span>$1</span><span>$2</span></span>');
+      s = s.replace(/\\\\sqrt\\{([^{}]+)\\}/g, '√($1)');
+    }
+    s = s.replace(/\\^\\{([^{}]+)\\}/g, '<sup>$1</sup>').replace(/\\^([0-9a-zA-Z°+-])/g, '<sup>$1</sup>');
+    s = s.replace(/_\\{([^{}]+)\\}/g, '<sub>$1</sub>').replace(/_([0-9a-zA-Z])/g, '<sub>$1</sub>');
+    s = s.replace(/[{}]/g, '');
+    return s;
+  }
+
+  function fmtMath(str) {
+    const raw = String(str || '');
+    let out = '';
+    let i = 0;
+    let txtStart = 0;
+    while (i < raw.length) {
+      if (raw[i] === '$' && raw[i + 1] === '$') {
+        const end = raw.indexOf('$$', i + 2);
+        if (end !== -1 && end > i + 2) {
+          if (i > txtStart) out += esc(raw.slice(txtStart, i));
+          out += '<span class="math-display">' + texToHtml(esc(raw.slice(i + 2, end))) + '</span>';
+          i = end + 2; txtStart = i; continue;
+        }
+      }
+      if (raw[i] === '$') {
+        let end = -1;
+        for (let j = i + 1; j < raw.length; j++) {
+          if (raw[j] === '\\\\' && j + 1 < raw.length) { j++; continue; }
+          if (raw[j] === '$') { end = j; break; }
+        }
+        if (end !== -1 && end > i + 1) {
+          const inner = raw.slice(i + 1, end);
+          if (inner[0] !== ' ' && inner[inner.length - 1] !== ' ') {
+            if (i > txtStart) out += esc(raw.slice(txtStart, i));
+            out += '<span class="math-inline">' + texToHtml(esc(inner)) + '</span>';
+            i = end + 1; txtStart = i; continue;
+          }
+        }
+      }
+      i++;
+    }
+    if (txtStart < raw.length) out += esc(raw.slice(txtStart));
+    return out;
   }
 
   function getCovered() {
@@ -427,6 +561,22 @@ export function buildStandaloneIndexHtml(): string {
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">' + grid + bars + '<path d="' + line + '" fill="none" stroke="#1d4ed8" stroke-width="2.5" />' + dots + '<text x="' + pL + '" y="' + (H - 12) + '" font-size="11" fill="#64748b">Крок 0</text><text x="' + (W - pR) + '" y="' + (H - 12) + '" text-anchor="end" font-size="11" fill="#64748b">Крок ' + maxS + '</text></svg>';
   }
 
+  function startVariant(testId, targetQNum, targetTplId) {
+    trainerUi.mode = 'variant';
+    trainerUi.testId = testId;
+    trainerUi.slotKey = null;
+    if (typeof targetQNum === 'number') {
+      const slots = getVariantSlots(testId);
+      const exact = targetTplId && slots.find(s => s.qNum === targetQNum && s.tpl.id === targetTplId);
+      const byNum = slots.find(s => s.qNum === targetQNum);
+      if (exact) trainerUi.slotKey = exact.slotKey;
+      else if (byNum) trainerUi.slotKey = byNum.slotKey;
+    }
+    trainerUi.lastPts = 0;
+    activeTab = 'trainer';
+    renderAll();
+  }
+
   function renderOverview() {
     const cov = getCovered();
     const fc = forecast();
@@ -451,13 +601,16 @@ export function buildStandaloneIndexHtml(): string {
       '<div class="grid-2">' +
         '<div class="card"><h2 class="h2">Крива насичення шаблонами</h2><div class="muted" style="margin-bottom:12px;">Синя лінія — сумарна кількість унікальних шаблонів; стовпчики — приріст нових шаблонів на кожному кроці.</div>' + buildSvg(fc) + '</div>' +
         '<div class="card"><h2 class="h2">Наступний рекомендований тест</h2>' +
-          (rec ? '<div style="margin-top:12px;"><div style="font-size:16px;font-weight:700;">' + esc(rec.test.title) + '</div><div class="muted" style="margin:6px 0 12px;">Дасть <strong style="color:var(--cobalt);">+' + rec.newCount + '</strong> нових шаблонів · Прогноз покриття: <span class="mono">' + rec.pct + '%</span></div><div style="max-height:160px;overflow:auto;font-size:12px;color:var(--ink-2);margin-bottom:14px;">' + rec.ids.slice(0, 8).map(id => '• ' + esc(tplById.get(id).title)).join('<br>') + (rec.ids.length > 8 ? '<br>… ще ' + (rec.ids.length - 8) : '') + '</div><button class="btn btn-primary" data-complete="' + esc(rec.test.id) + '">Позначити пройденим</button></div>' : '<div class="muted" style="margin-top:12px;">Усі тести пройдено.</div>') +
+          (rec ? '<div style="margin-top:12px;"><div style="font-size:16px;font-weight:700;">' + esc(rec.test.title) + '</div><div class="muted" style="margin:6px 0 12px;">Дасть <strong style="color:var(--cobalt);">+' + rec.newCount + '</strong> нових шаблонів · Прогноз покриття: <span class="mono">' + rec.pct + '%</span></div><div style="max-height:160px;overflow:auto;font-size:12px;color:var(--ink-2);margin-bottom:14px;">' + rec.ids.slice(0, 8).map(id => '• ' + esc(tplById.get(id).title)).join('<br>') + (rec.ids.length > 8 ? '<br>… ще ' + (rec.ids.length - 8) : '') + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" data-start-var="' + esc(rec.test.id) + '">Проходити тест</button><button class="btn" data-complete="' + esc(rec.test.id) + '">Позначити ✓</button></div></div>' : '<div class="muted" style="margin-top:12px;">Усі тести пройдено.</div>') +
         '</div>' +
       '</div>' +
       '<div class="card"><h2 class="h2" style="margin-bottom:14px;">Покриття за розділами фізики</h2>' + secRows + '</div>';
     document.querySelectorAll('[data-complete]').forEach(btn => btn.onclick = () => {
       state.completed.add(btn.getAttribute('data-complete'));
       save(); renderAll();
+    });
+    document.querySelectorAll('[data-start-var]').forEach(btn => btn.onclick = () => {
+      startVariant(btn.getAttribute('data-start-var'));
     });
   }
 
@@ -468,9 +621,13 @@ export function buildStandaloneIndexHtml(): string {
       : DATA.tests.map(t => ({ test: t, step: '-', newCount: [...(testMap.get(t.id)||[])].filter(id => !getCovered().has(id)).length, cum: '-', pct: '-', done: state.completed.has(t.id) }));
     document.getElementById('view-tracker').innerHTML =
       '<div class="controls"><button class="btn ' + (trackerMode === 'greedy' ? 'btn-primary' : '') + '" id="mode-greedy">Жадібна черга</button><button class="btn ' + (trackerMode === 'all' ? 'btn-primary' : '') + '" id="mode-all">Усі ' + DATA.tests.length + ' тестів</button><button class="btn" id="btn-reset">Скинути прогрес</button></div>' +
-      '<div class="card" style="padding:0;overflow:hidden;"><table><thead><tr><th>Крок</th><th>Тест</th><th>Рік / Тип</th><th>Шаблонів</th><th>Нових</th><th>Статус</th></tr></thead><tbody>' +
-      rows.map(r => '<tr><td class="mono">' + r.step + '</td><td><strong>' + esc(r.test.title) + '</strong><div class="muted">' + r.test.totalQuestions + ' завдань · ' + r.test.pages + ' стор.</div></td><td class="mono">' + r.test.year + ' · ' + r.test.examType + '</td><td class="mono">' + (testMap.get(r.test.id)||new Set()).size + '</td><td class="mono">' + (r.done ? '—' : '+' + r.newCount) + '</td><td><label style="cursor:pointer;display:flex;align-items:center;gap:6px;"><input type="checkbox" data-check="' + esc(r.test.id) + '" ' + (state.completed.has(r.test.id) ? 'checked' : '') + ' /> ' + (state.completed.has(r.test.id) ? 'Пройдено' : 'Не пройдено') + '</label></td></tr>').join('') +
-      '</tbody></table></div>';
+      '<div class="card" style="padding:0;overflow:hidden;"><div class="tbl-wrap"><table><thead><tr><th>Крок</th><th>Тест</th><th>Рік / Тип</th><th>Шаблонів</th><th>Нових</th><th>Статус</th><th>Тренажер</th></tr></thead><tbody>' +
+      rows.map(r => {
+        const va = (trainerState.variantAnswers || {})[r.test.id];
+        const vaCnt = va ? Object.keys(va).length : 0;
+        return '<tr><td class="mono">' + r.step + '</td><td><strong>' + esc(r.test.title) + '</strong><div class="muted">' + r.test.totalQuestions + ' завдань · ' + r.test.pages + ' стор.</div></td><td class="mono">' + r.test.year + ' · ' + r.test.examType + '</td><td class="mono">' + (testMap.get(r.test.id)||new Set()).size + '</td><td class="mono">' + (r.done ? '—' : '+' + r.newCount) + '</td><td><label style="cursor:pointer;display:flex;align-items:center;gap:6px;"><input type="checkbox" data-check="' + esc(r.test.id) + '" ' + (state.completed.has(r.test.id) ? 'checked' : '') + ' /> ' + (state.completed.has(r.test.id) ? 'Пройдено' : 'Не пройдено') + '</label></td><td><button class="btn btn-primary" style="padding:6px 10px;font-size:12px;" data-launch-var="' + esc(r.test.id) + '">' + (vaCnt ? 'Далі (' + vaCnt + ')' : 'Проходити') + '</button></td></tr>';
+      }).join('') +
+      '</tbody></table></div></div>';
     document.getElementById('mode-greedy').onclick = () => { trackerMode = 'greedy'; renderTracker(); };
     document.getElementById('mode-all').onclick = () => { trackerMode = 'all'; renderTracker(); };
     document.getElementById('btn-reset').onclick = () => { if (confirm('Скинути весь збережений прогрес?')) { state.completed.clear(); state.learned.clear(); save(); renderAll(); } };
@@ -478,6 +635,9 @@ export function buildStandaloneIndexHtml(): string {
       const id = cb.getAttribute('data-check');
       if (cb.checked) state.completed.add(id); else state.completed.delete(id);
       save(); renderAll();
+    });
+    document.querySelectorAll('[data-launch-var]').forEach(btn => btn.onclick = () => {
+      startVariant(btn.getAttribute('data-launch-var'));
     });
   }
 
@@ -515,10 +675,11 @@ export function buildStandaloneIndexHtml(): string {
             '</div>' +
           '</div>' +
           (open ? '<div class="tpl-body">' +
-            '<div class="ref-box"><strong>Формули з довідника НМТ:</strong> <span class="mono">' + esc(t.refFormulas.join('  |  ')) + '</span></div>' +
-            (t.mathTrick ? '<div class="trick-box"><strong>Алгебраїчний місток:</strong> ' + esc(t.mathTrick.summary) + '<div class="mono" style="margin-top:4px;font-size:12px;">' + esc(t.mathTrick.derivation) + '</div></div>' : '') +
-            '<div style="margin:10px 0;"><strong>Алгоритм:</strong><ol style="margin:6px 0 0;padding-left:18px;font-size:13px;">' + t.steps.map(st => '<li>' + esc(st) + '</li>').join('') + '</ol></div>' +
-            '<div style="margin:10px 0;"><strong>Декорації у тестах:</strong><div class="dec-list" style="margin-top:6px;">' + t.decorations.map(d => '<span>• <b>' + esc(d.decoration) + '</b> (' + esc(testById.get(d.testId).shortTitle) + ', №' + d.qNum + ')</span>').join('') + '</div></div>' +
+            '<div class="ref-box"><strong>Формули з довідника НМТ:</strong> ' + t.refFormulas.map(f => '<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 7px;background:#fff;border:1px solid var(--border);border-radius:6px;">' + fmtMath(f) + '</span>').join('') + '</div>' +
+            (t.mathTrick ? '<div class="trick-box"><strong>Алгебраїчний місток:</strong> ' + fmtMath(t.mathTrick.summary) + '<div style="margin-top:4px;font-size:13px;">' + fmtMath(t.mathTrick.derivation) + '</div></div>' : '') +
+            ((DATA.processNotes && DATA.processNotes[t.id]) ? '<div class="ref-box" style="background:#eff6ff;border-color:#bfdbfe;"><strong style="color:var(--cobalt);">Суть фізичного процесу:</strong> ' + fmtMath(DATA.processNotes[t.id]) + '</div>' : '') +
+            '<div style="margin:10px 0;"><strong>Алгоритм:</strong><ol style="margin:6px 0 0;padding-left:18px;font-size:13px;">' + t.steps.map(st => '<li>' + fmtMath(st) + '</li>').join('') + '</ol></div>' +
+            '<div style="margin:10px 0;"><strong>Декорації у тестах:</strong><div class="dec-list" style="margin-top:6px;">' + t.decorations.map(d => '<button type="button" class="dec-jump" data-jump-test="' + esc(d.testId) + '" data-jump-q="' + d.qNum + '" data-jump-tpl="' + esc(t.id) + '" title="Відкрити запитання у тренажері"><span><b>' + esc(d.decoration) + '</b> (' + esc(testById.get(d.testId).shortTitle) + ', №' + d.qNum + ') ↗</span></button>').join('') + '</div></div>' +
             '<button class="btn ' + (isL ? 'btn-emerald' : '') + '" data-learn="' + esc(t.id) + '">' + (isL ? 'Позначено як вивчений' : 'Позначити як вивчений') + '</button>' +
           '</div>' : '') +
         '</div>';
@@ -531,6 +692,10 @@ export function buildStandaloneIndexHtml(): string {
       const id = h.getAttribute('data-toggle');
       if (expandedTpl.has(id)) expandedTpl.delete(id); else expandedTpl.add(id);
       renderTemplates();
+    });
+    document.querySelectorAll('[data-jump-test]').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      startVariant(b.getAttribute('data-jump-test'), parseInt(b.getAttribute('data-jump-q'), 10), b.getAttribute('data-jump-tpl'));
     });
     document.querySelectorAll('[data-learn]').forEach(b => b.onclick = e => {
       e.stopPropagation();
@@ -644,9 +809,308 @@ export function buildStandaloneIndexHtml(): string {
     document.getElementById('tr-sec').onchange = e => { trendState.sec = e.target.value; renderTrends(); };
   }
 
+  function getTrainerQueue() {
+    const covered = getCovered();
+    const solvedSet = new Set(trainerState.solvedTaskIds || []);
+    const list = (DATA.tasks || []).map(task => {
+      const tpl = tplById.get(task.tplId);
+      if (!tpl) return null;
+      if (trainerUi.sec !== 'all' && tpl.section !== trainerUi.sec) return null;
+      if (trainerUi.mode === 'diagrams' && !task.img) return null;
+      const st = (trainerState.templateStats || {})[tpl.id];
+      const att = st ? st.attempts : 0;
+      const acc = att > 0 ? Math.round(st.correct / att * 100) : null;
+      if (trainerUi.mode === 'low_accuracy') {
+        const weak = (acc !== null && acc < 75) || (!state.learned.has(tpl.id) && att === 0);
+        if (!weak) return null;
+      }
+      let prio = 0;
+      if (!state.learned.has(tpl.id)) prio += 100;
+      if (!covered.has(tpl.id)) prio += 40;
+      if (acc !== null && acc < 70) prio += 95 + (70 - acc);
+      else if (att === 0) prio += 65;
+      if (tpl.mathTrick) prio += 15;
+      if (state.learned.has(tpl.id) && acc !== null && acc >= 80) prio -= 80;
+      prio += (solvedSet.has(task.id) ? -55 : 25) - att * 6;
+      return { task, tpl, prio, acc, att };
+    }).filter(Boolean);
+    list.sort((a, b) => b.prio - a.prio || a.att - b.att || a.task.id.localeCompare(b.task.id));
+    return list;
+  }
+
+  function getVariantSlots(testId) {
+    const raw = [];
+    DATA.templates.forEach(tpl => tpl.decorations.forEach(d => {
+      if (d.testId === testId) raw.push({ qNum: d.qNum, dec: d.decoration, tpl });
+    }));
+    raw.sort((a, b) => a.qNum - b.qNum || a.tpl.id.localeCompare(b.tpl.id));
+    const byTpl = new Map();
+    (DATA.tasks || []).forEach(t => {
+      if (!byTpl.has(t.tplId)) byTpl.set(t.tplId, []);
+      byTpl.get(t.tplId).push(t);
+    });
+    const used = new Set(), qCounts = new Map();
+    return raw.map(s => {
+      const cands = byTpl.get(s.tpl.id) || [];
+      if (!cands.length) return null;
+      let picked = cands.find(t => t.testId === testId && t.qNum === s.qNum)
+        || cands.find(t => t.testId === testId && !used.has(t.id))
+        || cands.find(t => !used.has(t.id))
+        || cands[0];
+      used.add(picked.id);
+      const cnt = qCounts.get(s.qNum) || 0;
+      qCounts.set(s.qNum, cnt + 1);
+      const slotKey = cnt === 0 ? String(s.qNum) : (s.qNum + '_' + s.tpl.id);
+      return { slotKey, qNum: s.qNum, dec: s.dec, tpl: s.tpl, task: picked };
+    }).filter(Boolean);
+  }
+
+  function renderTrainer() {
+    const isVariant = trainerUi.mode === 'variant';
+    const slots = isVariant ? getVariantSlots(trainerUi.testId) : [];
+    const vaMap = (trainerState.variantAnswers && trainerState.variantAnswers[trainerUi.testId]) || {};
+    if (isVariant && slots.length && (!trainerUi.slotKey || !slots.some(s => s.slotKey === trainerUi.slotKey))) {
+      const firstOpen = slots.find(s => typeof vaMap[s.slotKey] !== 'number') || slots[0];
+      trainerUi.slotKey = firstOpen.slotKey;
+    }
+    const curSlot = isVariant ? (slots.find(s => s.slotKey === trainerUi.slotKey) || slots[0] || null) : null;
+    const queue = isVariant ? [] : getTrainerQueue();
+    let item = isVariant ? null : (queue.find(x => x.task.id === trainerUi.activeTaskId) || queue[0] || null);
+    if (!isVariant && item && !trainerUi.activeTaskId) trainerUi.activeTaskId = item.task.id;
+
+    const activeTask = isVariant ? (curSlot && curSlot.task) : (item && item.task);
+    const activeTpl = isVariant ? (curSlot && curSlot.tpl) : (item && item.tpl);
+    const chosenOpt = isVariant
+      ? (curSlot && typeof vaMap[curSlot.slotKey] === 'number' ? vaMap[curSlot.slotKey] : null)
+      : trainerUi.selectedOpt;
+
+    const accPct = trainerState.totalAnswered > 0 ? Math.round(trainerState.totalCorrect / trainerState.totalAnswered * 100) : 0;
+    const lets = ['А', 'Б', 'В', 'Г'];
+
+    const kpis = '<div class="kpi-strip" style="grid-template-columns:repeat(4,minmax(0,1fr));">' +
+      '<div class="kpi"><div class="kpi-label">Бали</div><div class="kpi-val mono">' + trainerState.score + '</div><div class="kpi-sub">Серія: ' + trainerState.streak + ' (рекорд ' + trainerState.bestStreak + ')</div></div>' +
+      '<div class="kpi"><div class="kpi-label">Точність</div><div class="kpi-val mono" style="color:var(--cobalt);">' + (trainerState.totalAnswered ? accPct + '%' : '—') + '</div><div class="kpi-sub">' + trainerState.totalCorrect + '/' + trainerState.totalAnswered + ' вірно</div></div>' +
+      '<div class="kpi"><div class="kpi-label">Задач у базі</div><div class="kpi-val mono">' + (DATA.tasks || []).length + '</div><div class="kpi-sub">Усі ' + DATA.templates.length + ' шаблонів</div></div>' +
+      '<div class="kpi"><div class="kpi-label">Сховище</div><div class="kpi-val" style="font-size:16px;">' + (tgCloud ? 'Telegram Cloud' : 'localStorage') + '</div><div class="kpi-sub"><button class="btn" id="tr-reset" style="padding:4px 8px;font-size:11px;margin-top:4px;">Скинути тренажер</button></div></div>' +
+    '</div>';
+
+    const testOpts = DATA.tests.map(t => {
+      const cnt = (trainerState.variantAnswers && trainerState.variantAnswers[t.id]) ? Object.keys(trainerState.variantAnswers[t.id]).length : 0;
+      return '<option value="' + esc(t.id) + '"' + (trainerUi.testId === t.id ? ' selected' : '') + '>' + esc(t.shortTitle) + (cnt ? ' (' + cnt + ')' : '') + (state.completed.has(t.id) ? ' ✓' : '') + '</option>';
+    }).join('');
+
+    const dgCount = (DATA.tasks || []).filter(t => Boolean(t.img)).length;
+    const ctrls = '<div class="card" style="padding:14px 16px;margin-bottom:16px;"><div class="controls" style="margin-bottom:0;">' +
+      '<button class="btn' + (trainerUi.mode === 'smart_gaps' ? ' btn-primary' : '') + '" id="trm-smart">Розумний підбір</button>' +
+      '<button class="btn' + (trainerUi.mode === 'variant' ? ' btn-primary' : '') + '" id="trm-var">Варіант НМТ</button>' +
+      '<button class="btn' + (trainerUi.mode === 'low_accuracy' ? ' btn-primary' : '') + '" id="trm-weak">Прогалини</button>' +
+      (dgCount ? '<button class="btn' + (trainerUi.mode === 'diagrams' ? ' btn-primary' : '') + '" id="trm-diag">З графіками (' + dgCount + ')</button>' : '') +
+      '<button class="btn' + (trainerUi.mode === 'all' ? ' btn-primary' : '') + '" id="trm-all">Усі задачі</button>' +
+      (isVariant
+        ? '<select id="trm-test" style="min-width:220px;">' + testOpts + '</select>'
+        : '<select id="trm-sec"><option value="all">Усі розділи</option>' + DATA.sections.map(s => '<option value="' + s.id + '"' + (trainerUi.sec === s.id ? ' selected' : '') + '>' + esc(s.shortLabel) + '</option>').join('') + '</select>') +
+    '</div></div>';
+
+    let varPanel = '';
+    if (isVariant) {
+      const curTest = testById.get(trainerUi.testId);
+      const ansCount = slots.filter(s => typeof vaMap[s.slotKey] === 'number').length;
+      const rightCount = slots.filter(s => vaMap[s.slotKey] === s.task.ans).length;
+      const pills = slots.map(s => {
+        const ch = vaMap[s.slotKey];
+        const has = typeof ch === 'number';
+        let c = 'q-pill';
+        if (has) c += (ch === s.task.ans ? ' ok' : ' bad');
+        if (curSlot && curSlot.slotKey === s.slotKey) c += ' cur';
+        return '<button type="button" class="' + c + '" data-slot="' + esc(s.slotKey) + '">' + s.qNum + '</button>';
+      }).join('');
+      const varDone = slots.length > 0 && ansCount === slots.length;
+      varPanel = '<div class="card" style="margin-bottom:16px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          '<div><strong>' + esc(curTest ? curTest.title : trainerUi.testId) + '</strong><div class="muted">Виконано: ' + ansCount + '/' + slots.length + ' · Вірно: ' + rightCount + '</div></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            (!state.completed.has(trainerUi.testId) ? '<button class="btn btn-emerald" id="tr-mark-done">Позначити у Трекері ✓</button>' : '<span class="badge b-em">У Трекері ✓</span>') +
+            (ansCount ? '<button class="btn" id="tr-reset-var">Скинути варіант</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="slot-strip">' + pills + '</div>' +
+        (varDone ? '<div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--emerald-soft);color:#065f46;font-size:13px;font-weight:600;">Варіант завершено: ' + rightCount + ' з ' + slots.length + ' (' + Math.round(rightCount / slots.length * 100) + '%)</div>' : '') +
+      '</div>';
+    }
+
+    let body = '';
+    if (!activeTask || !activeTpl) {
+      body = '<div class="card">Задач за обраним фільтром не знайдено.</div>';
+    } else {
+      const answered = chosenOpt !== null;
+      const parts = String(activeTask.exp).split('->').map(s => s.trim());
+      const optsHtml = activeTask.opts.map((opt, idx) => {
+        let cls = 'opt-btn';
+        if (answered) {
+          if (idx === activeTask.ans) cls += ' ok';
+          else if (idx === chosenOpt) cls += ' bad';
+        }
+        return '<button type="button" class="' + cls + '" data-opt="' + idx + '"' + (answered ? ' disabled' : '') + '>' +
+          '<span style="display:flex;align-items:center;gap:10px;"><span class="opt-let">' + lets[idx] + '</span><span>' + fmtMath(opt) + '</span></span>' +
+          (answered && idx === activeTask.ans ? '<strong>Вірно</strong>' : (answered && idx === chosenOpt ? '<strong>Помилка</strong>' : '')) +
+        '</button>';
+      }).join('');
+
+      const pNote = (DATA.processNotes && DATA.processNotes[activeTpl.id]) || '';
+      const rawImgHtml = activeTask.img ? '<div class="diagram-box"><img src="' + esc(activeTask.img) + '" alt="Рисунок до задачі" /><div class="muted" style="text-align:center;font-size:11.5px;margin-top:6px;">Чистий рисунок умови (без підказок)</div></div>' : '';
+      const expImgHtml = (activeTask.img && activeTask.imgExp) ? '<div class="diagram-box" style="margin-top:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><strong style="font-size:12px;">' + (trainerUi.showAnn ? 'З домальовками та розбором' : 'Чистий рисунок') + '</strong><div class="seg-group"><button type="button" class="seg-btn' + (!trainerUi.showAnn ? ' active' : '') + '" id="tr-img-raw">Чистий</button><button type="button" class="seg-btn' + (trainerUi.showAnn ? ' active' : '') + '" id="tr-img-ann">З домальовками</button></div></div><img src="' + esc(trainerUi.showAnn ? activeTask.imgExp : activeTask.img) + '" alt="Рисунок розбору" /></div>' : '';
+      const expHtml = answered ? (
+        '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">' +
+          expImgHtml +
+          (pNote ? '<div class="ref-box" style="margin-top:0;background:#eff6ff;border-color:#bfdbfe;"><strong style="color:var(--cobalt);">Як це працює (суть процесу):</strong> ' + fmtMath(pNote) + '</div>' : '') +
+          '<div class="ref-box" style="margin-top:0;">' +
+            (parts.length >= 3
+              ? '<div><strong>1. Дано / Суть:</strong> ' + fmtMath(parts[0]) + '</div><div style="margin-top:6px;"><strong>2. Алгебраїчний місток:</strong> ' + fmtMath(parts[1]) + '</div><div style="margin-top:6px;"><strong>3. Розрахунок:</strong> ' + fmtMath(parts[2]) + '</div>'
+              : fmtMath(activeTask.exp)) +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;">' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              (isVariant ? '<button class="btn" id="tr-prev">← Попереднє</button>' : '') +
+              '<button class="btn" id="tr-hint">Картка ' + esc(activeTpl.id) + '</button>' +
+              '<button class="btn" id="tr-toggle-learn">' + (state.learned.has(activeTpl.id) ? 'Вивчено ✓' : 'Позначити вивченим') + '</button>' +
+            '</div>' +
+            '<button class="btn btn-primary" id="tr-next">' + (isVariant ? 'Наступне завдання →' : 'Наступна задача →') + '</button>' +
+          '</div>' +
+        '</div>'
+      ) : ('<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn" id="tr-hint">Підказка: теорія шаблону ' + esc(activeTpl.id) + '</button><button type="button" class="btn" id="tr-next">Пропустити →</button></div>');
+
+      body = '<div class="card">' +
+        '<div class="muted" style="margin-bottom:8px;"><strong class="mono" style="color:var(--cobalt);">' + esc(activeTpl.id) + '</strong> · ' + esc(secById.get(activeTpl.section).shortLabel) + ' · ' + esc(activeTpl.title) + (curSlot ? ' · Сюжет: «' + esc(curSlot.dec) + '» (№' + curSlot.qNum + ')' : '') + '</div>' +
+        '<h2 class="h2" style="margin-bottom:12px;">' + fmtMath(activeTask.q) + '</h2>' +
+        rawImgHtml + optsHtml + expHtml +
+      '</div>';
+    }
+
+    const hintTpl = trainerUi.hintTplId ? tplById.get(trainerUi.hintTplId) : null;
+    const modalHtml = hintTpl ? (
+      '<div class="modal-backdrop" id="tr-modal-bg"><div class="modal-card" role="dialog" aria-modal="true">' +
+        '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;"><div><div class="muted mono" style="color:var(--cobalt);font-weight:700;">' + esc(hintTpl.id) + ' · ' + esc(secById.get(hintTpl.section).shortLabel) + '</div><h3 style="margin:4px 0 0;font-size:18px;">' + esc(hintTpl.title) + '</h3></div><button type="button" class="btn" id="tr-modal-close">Закрити ×</button></div>' +
+        ((DATA.processNotes && DATA.processNotes[hintTpl.id]) ? '<div class="ref-box" style="background:#eff6ff;border-color:#bfdbfe;"><strong style="color:var(--cobalt);">Суть процесу:</strong> ' + fmtMath(DATA.processNotes[hintTpl.id]) + '</div>' : '') +
+        '<div class="ref-box"><strong>Формули з довідника:</strong> ' + hintTpl.refFormulas.map(f => '<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 7px;background:#fff;border:1px solid var(--border);border-radius:6px;">' + fmtMath(f) + '</span>').join('') + '</div>' +
+        (hintTpl.mathTrick ? '<div class="trick-box"><strong>Алгебраїчний місток:</strong> ' + fmtMath(hintTpl.mathTrick.summary) + '<div style="margin-top:4px;font-size:13px;">' + fmtMath(hintTpl.mathTrick.derivation) + '</div></div>' : '') +
+        '<div style="margin-top:10px;"><strong>Алгоритм:</strong><ol style="margin:6px 0 0;padding-left:18px;font-size:13.5px;">' + hintTpl.steps.map(st => '<li>' + fmtMath(st) + '</li>').join('') + '</ol></div>' +
+        '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;"><button type="button" class="btn" id="tr-modal-open-tab">Відкрити в базі шаблонів →</button><button type="button" class="btn btn-primary" id="tr-modal-close-2">Зрозуміло</button></div>' +
+      '</div></div>'
+    ) : '';
+
+    const el = document.getElementById('view-trainer');
+    el.innerHTML = kpis + ctrls + varPanel + body + modalHtml;
+    document.getElementById('tr-reset').onclick = () => {
+      trainerState = { score: 0, streak: 0, bestStreak: 0, totalAnswered: 0, totalCorrect: 0, solvedTaskIds: [], templateStats: {}, variantAnswers: {} };
+      trainerUi.selectedOpt = null; trainerUi.activeTaskId = null; trainerUi.slotKey = null;
+      saveTrainer(); renderTrainer();
+    };
+    document.getElementById('trm-smart').onclick = () => { trainerUi.mode = 'smart_gaps'; trainerUi.selectedOpt = null; trainerUi.activeTaskId = null; trainerUi.showAnn = true; renderTrainer(); };
+    document.getElementById('trm-var').onclick = () => { trainerUi.mode = 'variant'; trainerUi.selectedOpt = null; trainerUi.slotKey = null; trainerUi.showAnn = true; renderTrainer(); };
+    document.getElementById('trm-weak').onclick = () => { trainerUi.mode = 'low_accuracy'; trainerUi.selectedOpt = null; trainerUi.activeTaskId = null; trainerUi.showAnn = true; renderTrainer(); };
+    const diagBtn = document.getElementById('trm-diag');
+    if (diagBtn) diagBtn.onclick = () => { trainerUi.mode = 'diagrams'; trainerUi.selectedOpt = null; trainerUi.activeTaskId = null; trainerUi.showAnn = true; renderTrainer(); };
+    document.getElementById('trm-all').onclick = () => { trainerUi.mode = 'all'; trainerUi.selectedOpt = null; trainerUi.activeTaskId = null; trainerUi.showAnn = true; renderTrainer(); };
+    const imgRawBtn = document.getElementById('tr-img-raw');
+    if (imgRawBtn) imgRawBtn.onclick = () => { trainerUi.showAnn = false; renderTrainer(); };
+    const imgAnnBtn = document.getElementById('tr-img-ann');
+    if (imgAnnBtn) imgAnnBtn.onclick = () => { trainerUi.showAnn = true; renderTrainer(); };
+    const hintBtn = document.getElementById('tr-hint');
+    if (hintBtn && activeTpl) hintBtn.onclick = () => { trainerUi.hintTplId = activeTpl.id; renderTrainer(); };
+    const mBg = document.getElementById('tr-modal-bg');
+    if (mBg) mBg.onclick = e => { if (e.target === mBg) { trainerUi.hintTplId = null; renderTrainer(); } };
+    const mClose = document.getElementById('tr-modal-close');
+    if (mClose) mClose.onclick = () => { trainerUi.hintTplId = null; renderTrainer(); };
+    const mClose2 = document.getElementById('tr-modal-close-2');
+    if (mClose2) mClose2.onclick = () => { trainerUi.hintTplId = null; renderTrainer(); };
+    const mOpenTab = document.getElementById('tr-modal-open-tab');
+    if (mOpenTab && hintTpl) mOpenTab.onclick = () => {
+      trainerUi.hintTplId = null;
+      activeTab = 'templates';
+      tplFilter = { q: '', sec: 'all', status: 'all', alg: 'all' };
+      expandedTpl.add(hintTpl.id);
+      renderAll();
+      const target = document.getElementById('tpl-' + hintTpl.id);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    const secSel = document.getElementById('trm-sec');
+    if (secSel) secSel.onchange = e => { trainerUi.sec = e.target.value; trainerUi.selectedOpt = null; trainerUi.activeTaskId = null; renderTrainer(); };
+    const testSel = document.getElementById('trm-test');
+    if (testSel) testSel.onchange = e => { trainerUi.testId = e.target.value; trainerUi.slotKey = null; renderTrainer(); };
+
+    el.querySelectorAll('[data-slot]').forEach(btn => btn.onclick = () => {
+      trainerUi.slotKey = btn.getAttribute('data-slot');
+      renderTrainer();
+    });
+    const markBtn = document.getElementById('tr-mark-done');
+    if (markBtn) markBtn.onclick = () => {
+      state.completed.add(trainerUi.testId);
+      save(); renderAll();
+    };
+    const rstVarBtn = document.getElementById('tr-reset-var');
+    if (rstVarBtn) rstVarBtn.onclick = () => {
+      if (trainerState.variantAnswers) delete trainerState.variantAnswers[trainerUi.testId];
+      trainerUi.slotKey = slots[0] ? slots[0].slotKey : null;
+      saveTrainer(); renderTrainer();
+    };
+
+    el.querySelectorAll('[data-opt]').forEach(btn => btn.onclick = () => {
+      if (!activeTask || !activeTpl || chosenOpt !== null) return;
+      const idx = parseInt(btn.getAttribute('data-opt'), 10);
+      if (isVariant && curSlot) {
+        if (!trainerState.variantAnswers) trainerState.variantAnswers = {};
+        if (!trainerState.variantAnswers[trainerUi.testId]) trainerState.variantAnswers[trainerUi.testId] = {};
+        trainerState.variantAnswers[trainerUi.testId][curSlot.slotKey] = idx;
+      } else {
+        trainerUi.selectedOpt = idx;
+      }
+      const ok = idx === activeTask.ans;
+      trainerState.totalAnswered += 1;
+      if (ok) {
+        trainerState.streak += 1;
+        trainerState.bestStreak = Math.max(trainerState.bestStreak, trainerState.streak);
+        trainerState.totalCorrect += 1;
+        const pts = 10 + Math.min(5, Math.max(0, trainerState.streak - 1));
+        trainerState.score += pts;
+        if (!trainerState.solvedTaskIds.includes(activeTask.id)) trainerState.solvedTaskIds.push(activeTask.id);
+      } else {
+        trainerState.streak = 0;
+      }
+      const st = trainerState.templateStats[activeTpl.id] || { attempts: 0, correct: 0 };
+      st.attempts += 1; if (ok) st.correct += 1;
+      trainerState.templateStats[activeTpl.id] = st;
+      saveTrainer();
+      renderTrainer();
+    });
+    const prevBtn = document.getElementById('tr-prev');
+    if (prevBtn && isVariant && slots.length) prevBtn.onclick = () => {
+      const i = Math.max(0, slots.findIndex(s => s.slotKey === (curSlot && curSlot.slotKey)));
+      trainerUi.slotKey = slots[(i - 1 + slots.length) % slots.length].slotKey;
+      renderTrainer();
+    };
+    const nextBtn = document.getElementById('tr-next');
+    if (nextBtn) nextBtn.onclick = () => {
+      if (isVariant && slots.length) {
+        const i = Math.max(0, slots.findIndex(s => s.slotKey === (curSlot && curSlot.slotKey)));
+        trainerUi.slotKey = slots[(i + 1) % slots.length].slotKey;
+      } else {
+        const nxt = queue.find(x => x.task.id !== (item && item.task.id)) || queue[0];
+        trainerUi.selectedOpt = null;
+        trainerUi.activeTaskId = nxt ? nxt.task.id : null;
+      }
+      renderTrainer();
+    };
+    const lrnBtn = document.getElementById('tr-toggle-learn');
+    if (lrnBtn && activeTpl) lrnBtn.onclick = () => {
+      if (state.learned.has(activeTpl.id)) state.learned.delete(activeTpl.id);
+      else state.learned.add(activeTpl.id);
+      save(); renderAll();
+    };
+  }
+
   function renderAll() {
-    renderOverview(); renderTracker(); renderTemplates(); renderProgram(); renderTrends();
-    ['overview','tracker','templates','program','trends'].forEach(id => {
+    renderOverview(); renderTrainer(); renderTracker(); renderTemplates(); renderProgram(); renderTrends();
+    ['overview','trainer','tracker','templates','program','trends'].forEach(id => {
       document.getElementById('view-' + id).classList.toggle('hidden', id !== activeTab);
     });
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === activeTab));
@@ -654,7 +1118,7 @@ export function buildStandaloneIndexHtml(): string {
 
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { activeTab = b.getAttribute('data-tab'); renderAll(); });
   document.getElementById('btn-export-json').onclick = () => {
-    const blob = new Blob([JSON.stringify({ version: 1, completedTestIds: [...state.completed], learnedTemplateIds: [...state.learned], updatedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ version: 1, completedTestIds: [...state.completed], learnedTemplateIds: [...state.learned], trainer: trainerState, updatedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nmt-physics-progress.json'; a.click();
   };
   document.getElementById('btn-import-json').onclick = () => document.getElementById('file-import').click();
@@ -665,6 +1129,10 @@ export function buildStandaloneIndexHtml(): string {
         const p = JSON.parse(txt);
         state.completed = new Set((p.completedTestIds || []).filter(id => testById.has(id)));
         state.learned = new Set((p.learnedTemplateIds || []).filter(id => tplById.has(id)));
+        if (p.trainer && typeof p.trainer === 'object') {
+          trainerState = Object.assign(trainerState, p.trainer);
+          saveTrainer();
+        }
         save(); renderAll();
       } catch (err) { alert('Помилка читання JSON.'); }
     });

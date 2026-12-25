@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EXAM_TESTS } from '../data/tests.ts';
-import { PROGRAM_TOPICS } from '../data/program.ts';
-import { PHYSICS_TEMPLATES } from '../data/templates.ts';
+import {
+  EXAM_TESTS,
+  PHYSICS_TEMPLATES,
+  PROGRAM_TOPICS,
+  SECTIONS,
+} from './database.ts';
 import {
   buildTestTemplateMap,
   computeProgramAudit,
@@ -21,6 +24,7 @@ test('dataset integrity: unique IDs and valid foreign keys across all 45 tests',
   const topicIds = new Set(PROGRAM_TOPICS.map((t) => t.id));
   const tplIds = new Set<string>();
 
+  assert.equal(SECTIONS.length, 5, 'Must contain all 5 official physics sections');
   assert.equal(EXAM_TESTS.length, 45, 'Must contain all 45 ZNO/NMT tests (2007–2026)');
   assert.equal(PHYSICS_TEMPLATES.length, 99, 'Must preserve 77 original templates and add 22 new templates');
 
@@ -177,14 +181,34 @@ test('buildStandaloneIndexHtml produces valid self-contained HTML with 45 tests 
   assert.equal(parsed.tests.length, 45);
   assert.equal(parsed.templates.length, 99);
   assert.equal(parsed.topics.length, 58);
+  assert.ok(Array.isArray(parsed.tasks) && parsed.tasks.length >= 99, 'Standalone HTML must embed sharded trainer tasks');
 
   const scriptMatch = html.match(/<script>\n(\(function\(\)[\s\S]*)<\/script>/);
   assert.ok(scriptMatch && scriptMatch[1], 'Standalone HTML must include main inline script');
   assert.doesNotThrow(() => new Function(scriptMatch[1]));
 
+  assert.ok(html.includes('data-tab="trainer"'), 'Standalone HTML must include Trainer tab button');
+  assert.ok(html.includes('id="view-trainer"'), 'Standalone HTML must include Trainer view container');
   assert.ok(html.includes('data-tab="trends"'), 'Standalone HTML must include Trends tab button');
   assert.ok(html.includes('id="view-trends"'), 'Standalone HTML must include Trends view container');
   assert.ok(html.includes('computeTrends'), 'Standalone HTML must include dynamic Trends computation');
+  assert.ok(html.includes('fmtMath'), 'Standalone HTML must include offline LaTeX HTML formatter');
+  assert.ok(html.includes('getVariantSlots'), 'Standalone HTML must include whole-variant Trainer mode');
+  assert.ok(html.includes('data-jump-test'), 'Standalone HTML must include clickable decoration jump buttons');
+  assert.equal(Object.keys(parsed.processNotes || {}).length, 99, 'Standalone HTML must embed 99 process notes');
+
+  // Execute texToHtml / fmtMath extracted from the standalone script to verify escaping works at runtime
+  const texFnMatch = scriptMatch[1].match(/function texToHtml\(tex\)[\s\S]*?function fmtMath\(str\)[\s\S]*?return out;\n  \}/);
+  assert.ok(texFnMatch && texFnMatch[0], 'Standalone script must define texToHtml and fmtMath');
+  const runFmtMath = new Function('esc', `${texFnMatch[0]}\nreturn fmtMath;`)(
+    (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'),
+  );
+  const rendered = runFmtMath('$\\frac{U^2}{R} + \\Delta E_0 \\cdot 10^{-3}\\text{ Дж}$');
+  assert.ok(rendered.includes('math-frac'), 'fmtMath must render \\frac into math-frac span');
+  assert.ok(rendered.includes('Δ'), 'fmtMath must convert \\Delta to Δ');
+  assert.ok(rendered.includes('<sup>2</sup>') && rendered.includes('<sup>-3</sup>'), 'fmtMath must convert exponents');
+  assert.ok(rendered.includes('<sub>0</sub>'), 'fmtMath must convert subscripts');
+  assert.ok(!rendered.includes('\\frac') && !rendered.includes('\\Delta') && !rendered.includes('\\text'), 'fmtMath must not leave raw TeX commands');
 });
 
 test('computeTrendsAnalytics computes hibernations, masking king, archive ghosts, evolution, and NMT matrix', () => {

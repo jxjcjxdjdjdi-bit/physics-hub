@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" font-family="Manrope, Arial, sans-serif">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0F172A"/></marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#1D4ED8"/></marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#DC2626"/></marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#047857"/></marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#D97706"/></marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#6D28D9"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="1.2" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="560" height="300" fill="#FFFFFF" rx="10"/>
+  
+    <line x1="50" y1="248" x2="500" y2="248" stroke="#0F172A" stroke-width="2"/>
+    <rect x="50" y="248" width="450" height="10" fill="url(#hatch)"/>
+    <polygon points="90,248 401.7691453623979,68.00000000000003 401.7691453623979,248" fill="#F1F5F9" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 142 248 A 52 52 0 0 0 135.03332099679082 222" fill="none" stroke="#0F172A" stroke-width="1.5"/>
+    <text x="152" y="237" font-size="13" font-weight="700" fill="#0F172A">30°</text>
+    <g transform="translate(244.04482671904336,134.8134665205268) rotate(-30)">
+      <rect x="-34" y="-21" width="68" height="42" rx="3" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
+      <text x="0" y="5" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#0F172A">m</text>
+    </g>
+    <text x="391.7691453623979" y="278" text-anchor="end" font-size="12" fill="#64748B">μ = 0,2 · брусок ковзає вниз</text>
+  
+  
+    <!-- Axes OX (down slope) and OY (up normal) -->
+    <line x1="127.13139720814414" y1="202.3134665205268" x2="373.9486372867092" y2="59.8134665205268" stroke="#334155" stroke-width="1.2" stroke-dasharray="5 4" marker-start="url(#arr-ink)"/>
+    <text x="107.87306695894642" y="213.8134665205268" font-size="12" font-weight="700" fill="#334155">X</text>
+    <line x1="291.54482671904333" y1="217.08587988004848" x2="189.04482671904336" y2="39.55067210423853" stroke="#334155" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arr-ink)"/>
+    <text x="180.04482671904336" y="28.622468873963015" font-size="12" font-weight="700" fill="#334155">Y</text>
+    <!-- mg vector -->
+    <line x1="244.04482671904336" y1="134.8134665205268" x2="244.04482671904336" y2="230.8134665205268" stroke="#DC2626" stroke-width="2.6" marker-end="url(#arr-red)"/>
+    <text x="252.04482671904336" y="234.8134665205268" font-size="13" font-weight="700" fill="#DC2626">mg</text>
+    <!-- projections -->
+    <line x1="244.04482671904336" y1="230.8134665205268" x2="285.6140461006964" y2="206.8134665205268" stroke="#DC2626" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <line x1="244.04482671904336" y1="230.8134665205268" x2="202.4756073373903" y2="158.8134665205268" stroke="#DC2626" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <!-- N vector -->
+    <line x1="244.04482671904336" y1="134.8134665205268" x2="202.4756073373903" y2="62.81346652052679" stroke="#047857" stroke-width="2.6" marker-end="url(#arr-green)"/>
+    <text x="184.4756073373903" y="58.81346652052679" font-size="13" font-weight="700" fill="#047857">N</text>
+    <!-- Friction vector up slope -->
+    <line x1="244.04482671904336" y1="134.8134665205268" x2="283.88199529312755" y2="111.81346652052679" stroke="#D97706" stroke-width="2.6" marker-end="url(#arr-amber)"/>
+    <text x="291.88199529312755" y="105.81346652052679" font-size="13" font-weight="700" fill="#D97706">Fтер</text>
+    <!-- Center dot -->
+    <circle cx="244.04482671904336" cy="134.8134665205268" r="3.8" fill="#0F172A"/>
+    <rect x="24" y="18" width="218" height="72" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="36" y="39" font-size="12" font-weight="700" fill="#047857">OY: N = mg·cos α</text>
+    <text x="36" y="59" font-size="12" font-weight="700" fill="#D97706">OX: ma = mg·sin α − μN</text>
+    <text x="36" y="79" font-size="12" font-weight="700" fill="#1D4ED8">a = g(sin α − μ·cos α)</text>
+  
+</svg>

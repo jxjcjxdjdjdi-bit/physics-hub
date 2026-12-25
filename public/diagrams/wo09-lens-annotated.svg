@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" font-family="Manrope, Arial, sans-serif">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#0F172A"/></marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#1D4ED8"/></marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#DC2626"/></marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#047857"/></marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#D97706"/></marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#6D28D9"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="1.2" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="560" height="300" fill="#FFFFFF" rx="10"/>
+  
+    <!-- Optical axis -->
+    <line x1="28" y1="148" x2="532" y2="148" stroke="#0F172A" stroke-width="1.8" marker-end="url(#arr-ink)"/>
+    <!-- Lens symbol -->
+    <line x1="210" y1="36" x2="210" y2="264" stroke="#1D4ED8" stroke-width="3"/>
+    <polyline points="201,48 210,34 219,48" fill="none" stroke="#1D4ED8" stroke-width="2.6"/>
+    <polyline points="201,252 210,266 219,252" fill="none" stroke="#1D4ED8" stroke-width="2.6"/>
+    <!-- Focal points -->
+    <circle cx="50" cy="148" r="3.5" fill="#0F172A"/><text x="50" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">2F</text><circle cx="130" cy="148" r="3.5" fill="#0F172A"/><text x="130" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">F</text><circle cx="290" cy="148" r="3.5" fill="#0F172A"/><text x="290" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">F</text><circle cx="370" cy="148" r="3.5" fill="#0F172A"/><text x="370" y="167" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">2F</text>
+    <text x="218" y="164" font-size="12" font-weight="700" fill="#1D4ED8">O</text>
+    <!-- Object AB -->
+    <line x1="90" y1="148" x2="90" y2="106" stroke="#0F172A" stroke-width="3" marker-end="url(#arr-ink)"/>
+    <text x="80" y="110" text-anchor="end" font-size="12" font-weight="700" fill="#0F172A">B</text>
+    <text x="80" y="164" text-anchor="end" font-size="12" font-weight="700" fill="#0F172A">A</text>
+    <text x="90" y="30" text-anchor="middle" font-size="11" fill="#64748B">F = 10 см · d = 15 см</text>
+  
+  
+    <!-- Ray 1: parallel to axis -> through right F -->
+    <line x1="90" y1="106" x2="210" y2="106" stroke="#DC2626" stroke-width="1.9"/>
+    <line x1="210" y1="106" x2="450" y2="232" stroke="#DC2626" stroke-width="1.9" marker-end="url(#arr-red)"/>
+    <!-- Ray 2: through optical center O -->
+    <line x1="90" y1="106" x2="450" y2="232" stroke="#047857" stroke-width="1.9" marker-end="url(#arr-green)"/>
+    <!-- Inverted enlarged image AB -->
+    <line x1="450" y1="148" x2="450" y2="232" stroke="#D97706" stroke-width="3.2" marker-end="url(#arr-amber)"/>
+    <text x="460" y="232" font-size="12" font-weight="700" fill="#D97706">B′</text>
+    <text x="460" y="142" font-size="12" font-weight="700" fill="#D97706">A′</text>
+    <!-- Distance brackets -->
+    <line x1="90" y1="274" x2="210" y2="274" stroke="#0F172A" stroke-width="1.5" marker-start="url(#arr-ink)" marker-end="url(#arr-ink)"/>
+    <text x="150" y="290" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">d = 15 см</text>
+    <line x1="210" y1="274" x2="450" y2="274" stroke="#D97706" stroke-width="1.5" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)"/>
+    <text x="330" y="290" text-anchor="middle" font-size="11" font-weight="700" fill="#D97706">f = 30 см (дійсне, збільшене 2×)</text>
+  
+</svg>
